@@ -5,12 +5,13 @@ pipeline {
             steps {
                 echo "Build ${env.BUILD_NUMBER} van EasyDevOps op ${env.NODE_NAME}"
                 bat 'git --version'
-                bat 'java -version'
+                bat 'dotnet --version'
             }
         }
-        stage('Repo-inhoud') {
+        stage('Build frontend') {
             steps {
-                bat 'dir /b'
+                bat 'dotnet restore frontend\\EasyDevOps\\EasyDevOps.csproj'
+                bat 'dotnet build frontend\\EasyDevOps\\EasyDevOps.csproj -c Release --no-restore'
             }
         }
     }
