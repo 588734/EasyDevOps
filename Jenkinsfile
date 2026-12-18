@@ -35,6 +35,18 @@ pipeline {
                 bat "${env.APP01} \"cd ~/EasyDevOps && git fetch -q && git checkout -q -f ${env.GIT_COMMIT} && cd ansible && ansible-playbook -i inventory.ini deploy.yml --limit test -e versie=${env.BUILD_NUMBER}\""
             }
         }
+        stage('Goedkeuring') {
+            steps {
+                timeout(time: 30, unit: 'MINUTES') {
+                    input message: "Versie ${env.BUILD_NUMBER} naar productie?", ok: 'Goedkeuren'
+                }
+            }
+        }
+        stage('Uitrol naar productie') {
+            steps {
+                bat "${env.APP01} \"cd ~/EasyDevOps && git fetch -q && git checkout -q -f ${env.GIT_COMMIT} && cd ansible && ansible-playbook -i inventory.ini deploy.yml --limit productie -e versie=${env.BUILD_NUMBER}\""
+            }
+        }
     }
     post {
         success { echo 'Pipeline geslaagd' }
