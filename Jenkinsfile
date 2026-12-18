@@ -36,6 +36,7 @@ pipeline {
             }
         }
         stage('Goedkeuring') {
+            when { not { changelog '.*\\[standaard\\].*' } }
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
                     input message: "Versie ${env.BUILD_NUMBER} naar productie?", ok: 'Goedkeuren'
