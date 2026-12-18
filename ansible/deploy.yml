@@ -1,0 +1,37 @@
+- name: EasyDevOps uitrollen
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Image bouwen als deze versie nog niet bestaat
+      community.docker.docker_image:
+        name: easydevops
+        tag: "{{ versie }}"
+        source: build
+        build:
+          path: "{{ playbook_dir }}/../frontend/EasyDevOps"
+          args:
+            VERSION: "{{ versie }}"
+
+    - name: Container starten met deze versie
+      community.docker.docker_container:
+        name: "{{ container }}"
+        image: "easydevops:{{ versie }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ poort }}:8080"
+
+    - name: Health check
+      ansible.builtin.uri:
+        url: "http://localhost:{{ poort }}/health"
+      register: health
+      until: health.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Controleren of de juiste versie draait
+      ansible.builtin.uri:
+        url: "http://localhost:{{ poort }}/"
+        return_content: true
+      register: pagina
+      failed_when: "('Versie: ' ~ versie ~ '<') not in pagina.content"
