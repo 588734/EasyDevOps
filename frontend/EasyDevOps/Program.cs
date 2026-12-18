@@ -15,7 +15,7 @@ app.MapGet("/", () => Results.Content($$"""
      | |  | | | |  | |
     |___| |_| |_|  |_|
       </pre>
-      <h1>EasyDevOps</h1>
+      <h1>EasyDevOps Portaal</h1>
       <p>Internationale Transport Maatschappij B.V.</p>
       <p>Versie: {{versie}}</p>
     </body>
