@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    environment {
+        APP01 = 'ssh -n -i C:/jenkins-ssh/id_ed25519 -o UserKnownHostsFile=C:/jenkins-ssh/known_hosts -o BatchMode=yes itm-app01@192.168.122.128'
+    }
     stages {
         stage('Info') {
             steps {
@@ -25,6 +28,11 @@ pipeline {
                     }
                     Write-Output 'Security test geslaagd: geen kwetsbare packages'
                 '''
+            }
+        }
+        stage('Uitrol naar test') {
+            steps {
+                bat "${env.APP01} \"cd ~/EasyDevOps && git fetch -q && git checkout -q -f ${env.GIT_COMMIT} && cd ansible && ansible-playbook -i inventory.ini deploy.yml --limit test -e versie=${env.BUILD_NUMBER}\""
             }
         }
     }
